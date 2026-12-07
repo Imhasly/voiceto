@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voiceto"
+version = "1.0.0"
+description = "Local, confidential push-to-talk dictation for Windows 11"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+# Pinned to the versions verified on the test machine (SPEC section 12: no surprises).
+dependencies = [
+    "onnx-asr==0.12.0",
+    "onnxruntime==1.31.0",
+    "sounddevice==0.5.6",
+    "numpy==2.5.4",
+    "pycaw==20260927; sys_platform == 'win32'",
+    "comtypes==1.4.17; sys_platform == 'win32'",
+    "psutil==7.2.2; sys_platform == 'win32'",
+    "pystray==0.19.5",
+    "Pillow==12.3.0",
+    # transitive, pinned explicitly because they do the model download
+    "huggingface_hub==2.2.0",
+    "hf_xet==1.7.0",
+    "httpx2==2.13.1",
+]
+
+[project.optional-dependencies]
+pause = ["winsdk==1.0.0b10; sys_platform == 'win32'"]
+# AI tidy-up (SPEC 7a).  install.ps1 takes the prebuilt CPU wheel from the author's index
+# (https://abetlen.github.io/llama-cpp-python/whl/cpu): PyPI only has the source, which needs a compiler.
+cleanup = ["llama-cpp-python==0.3.36"]
+dev = ["pytest==9.1.1", "ruff==0.17.0"]
+
+[project.scripts]
+voiceto = "voiceto.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["voiceto*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [".venv", ".probe", "models", "debug"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "BLE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

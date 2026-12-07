@@ -1,0 +1,171 @@
+# VoiceTo configuration (v1)
+#
+# On first run this file is copied to %APPDATA%\VoiceTo\config.toml and the Settings window
+# opens (tray > "Settings…"); saving there rewrites that copy.  You can also edit the copy by
+# hand and pick "Reload config" in the tray menu (hotkeys, text rules and output settings apply
+# immediately; a thread or precision change reloads the model in the background).
+#
+# Every key below has a built-in default; unknown keys are reported as errors so typos are caught.
+
+[hotkeys]
+# Key names: "caps lock", "scroll lock", "pause", "insert", "home", "end", "f1".."f24",
+# single letters/digits, "numpad 0".."numpad 9", "space", "tab", "esc", ...
+# Raw forms for unusual macro-keypad keys: "vk:0x7C" (virtual-key code) or "scancode:58".
+# Combos use "+" with the modifiers ctrl, alt, shift, win (e.g. "ctrl+alt+v").
+# Run `voiceto --keytest` to see the vk/scan code of any key you press.
+transcribe = "caps lock"          # hold to dictate (suppressed: never toggles capitals)
+send = "f13"                      # presses Enter in the focused app
+transcribe_and_send = "f14"       # dictate, then Enter
+toggle_enabled = "ctrl+alt+v"     # pause / resume VoiceTo globally
+
+# "hold": key-down starts recording, key-up stops.  "toggle": tap starts, tap stops.
+mode = "hold"
+# In hold mode, holds shorter than this many milliseconds count as a tap: a single tap does
+# nothing (an accidental Caps Lock press is harmless).
+min_hold_ms = 250
+# Hands-free lock (hold mode only): a double tap of a record key (two taps within
+# double_tap_ms) locks the recording on - the pill says "Listening (locked)…" - and the next
+# tap of any record key stops it and transcribes.  Recording starts at the first tap, so
+# nothing is lost.  The locked recording still obeys max_record_s.
+lock_on_double_tap = true
+double_tap_ms = 400
+
+[audio]
+# "" = the Windows default input device.  Otherwise a case-insensitive substring of the
+# device name (see `voiceto --list-devices`), or a device index.  When a name matches
+# several entries the MME / WASAPI host API entries are preferred over WDM-KS.
+input_device = ""
+# Audio kept from before key-down so the first syllable is not lost.
+preroll_ms = 300
+# Recording auto-stops (with a warning sound) after this many seconds (600 = 10 minutes).
+# Anything longer than 45 s is transcribed in pieces cut at your pauses, about 4 s of work per
+# minute spoken.
+max_record_s = 600
+# A clip counts as "silent" (nothing is typed, "Nothing heard" is shown) when BOTH its RMS
+# level is below silence_rms AND its peak is below silence_peak.  Clips shorter than 0.4 s
+# are always discarded.  Ambient room noise on a typical laptop mic has an RMS near 0.0035.
+silence_rms = 0.01
+silence_peak = 0.03
+
+[engine]
+# NVIDIA Parakeet TDT 0.6B v3 via onnx-asr, on the CPU: a 5 s sentence takes roughly 0.3-0.4 s
+# (the time grows with the clip); English + 24 European languages, detected automatically.
+# CPU threads for inference.  0 = auto (physical cores).
+cpu_threads = 0
+# "" = fp32 (default, most accurate), "int8" = about 2x faster with a noticeably higher error
+# rate.
+parakeet_quantization = ""
+
+[music]
+# What to do with other applications' audio while the transcribe key is held:
+# "mute" (default): mute every active WASAPI session except our own; restore afterwards.
+# "pause": pause via the Windows media session API (needs the `pause` extra); resume afterwards.
+# "none": leave other apps alone.
+music_mode = "mute"
+# "on_release": music returns as soon as the key is released (transcription continues).
+# "after_typing": music returns once the text has been inserted.
+restore_audio = "on_release"
+
+[text]
+# Drop standalone um / uh / erm / hmm and tidy the punctuation around them.
+remove_fillers = true
+# "new line" -> newline, "new paragraph" -> blank line; a spoken end mark at the end of a
+# line becomes the mark (only if the engine did not add it already).
+voice_commands = true
+# Spoken phrases always honoured at the end of a line.  Known phrases: "full stop", "period",
+# "comma", "question mark", "exclamation mark".  "period" and "comma" are common nouns, so
+# unless listed here they only count when the engine put a comma/full stop in front of them
+# ("...is ready, period").
+end_marks = ["full stop", "question mark"]
+# Capitalise the first letter of the transcript.
+auto_capitalise = true
+# Append one space after the transcript (not after a newline) so dictations chain naturally.
+append_space = true
+
+# Case-insensitive whole-word replacements applied to every transcript: the way to teach
+# VoiceTo the names it mis-hears.  Seeded with mis-hearings observed with Parakeet; add your own
+# (one row per spelling it writes for a name: "Mave" = "Maeve", "Heartwell" = "Hartwell").
+[text.replacements]
+"Clawed Code" = "Claude Code"
+"Cloud Code" = "Claude Code"
+"Clod Code" = "Claude Code"
+"Claude code" = "Claude Code"
+"Clawed Desktop" = "Claude Desktop"
+"Cloud Desktop" = "Claude Desktop"
+"Claude desktop" = "Claude Desktop"
+"Clawed" = "Claude"
+"Clod" = "Claude"
+"WhatsAup" = "WhatsApp"
+# AI products and companies as Parakeet writes them (synthesized speech).  Only the
+# mis-spellings are listed: "Whisper", "llama", "cursor" and "perplexity" are real words and are
+# left alone.  A target with capitals of its own is written as given ("XAI" -> "xAI").
+"Chat GPT" = "ChatGPT"
+"GPT-40" = "GPT-4o"
+"Groc" = "Grok"
+"Grock" = "Grok"
+"XAI" = "xAI"
+"Git Hub" = "GitHub"
+"GitHub co-pilot" = "GitHub Copilot"
+"Deep Seek" = "DeepSeek"
+"Quen" = "Qwen"
+"Kwen" = "Qwen"
+"Notebook LM" = "NotebookLM"
+"Whisper Flow" = "Wispr Flow"
+"Whisperflow" = "Wispr Flow"
+"Olama" = "Ollama"
+"Lang Chain" = "LangChain"
+"Langchain" = "LangChain"
+"Envidia" = "NVIDIA"
+"Stable diffusion" = "Stable Diffusion"
+# Spoken shortenings written out in full (a capitalised "Gonna" keeps its capital).
+"gonna" = "going to"
+
+[cleanup]
+# AI tidy-up: a small language model (Qwen2.5 1.5B, about 1.1 GB, runs on this PC's CPU)
+# rewrites each dictation as clean written text: lists on their own lines, greeting and
+# sign-off lines, stutters and self-corrections ("Monday, no, Tuesday") removed, numbers and
+# money as digits.  Adds roughly 0.5-2 s per dictation.  If its version adds words or
+# drops what you said, it is discarded and the text is typed as heard.  Dictations shorter
+# than four words are never changed.  Needs the `cleanup` extra (installed by install.ps1).
+enabled = true
+
+[output]
+# "paste": put the text on the clipboard and send paste_shortcut.  Works in Claude desktop,
+#          WhatsApp, Chrome, Word.
+# "type":  type the text with SendInput Unicode events (for apps that block pasting;
+#          newlines are sent as Enter key presses).
+output_mode = "paste"
+# Use "ctrl+shift+v" for terminals (Windows Terminal, VS Code terminal).
+paste_shortcut = "ctrl+v"
+# Paste mode.  true: the transcript stays on the clipboard and in the Win+V clipboard history
+# (when that is turned on in Windows), so a dictation that landed outside a text box is one
+# Ctrl+V or Win+V away; it is never synced to your other devices.  false: the previous
+# clipboard text is restored after paste_restore_ms and transcripts stay out of the history.
+keep_on_clipboard = true
+# Pause after the paste so the app takes it before an Enter follows (and, with
+# keep_on_clipboard = false, before the previous clipboard text is put back).
+paste_restore_ms = 400
+# Delay between inserting the text and pressing Enter for transcribe_and_send.
+send_delay_ms = 150
+# The text goes to the window that had the focus when the record key went down.  If a
+# notification or another app took the foreground meanwhile, bring that window back first;
+# if that fails the transcript is left on the clipboard and nothing is pasted elsewhere.
+restore_focus = true
+
+[ui]
+# Tiny VoiceTo badge at the bottom-centre of the primary monitor; it expands into a status pill
+# (the bars follow the mic level) while listening and shrinks back afterwards.
+overlay = true
+# Short start/stop ticks played from our own process (so muting never silences them).
+sounds = true
+
+[privacy]
+# true: never touch the network, even if a model is missing (startup then fails with a clear
+# message).  false (default): HF_HUB_OFFLINE=1 is still set automatically once the model is
+# present on disk.
+offline = false
+# true: write every recorded clip as a WAV to %LOCALAPPDATA%\VoiceTo\debug (for diagnosing
+# the microphone).  Off by default; audio otherwise never touches the disk.
+save_audio_debug = false
+# true: write transcripts to the log file.  Off by default.
+log_transcripts = false
