@@ -241,3 +241,33 @@ def test_predownload_stays_online_to_fetch_both_precisions(monkeypatch, capsys):
     monkeypatch.setattr(engines, "engines_for_every_precision", lambda cfg, hf_cache: [])
     assert cli.predownload() == 0
     assert "HF_HUB_OFFLINE" not in os.environ  # still online: the other precision can be fetched
+
+
+def test_missing_models_names_what_install_would_still_download(monkeypatch):
+    import voiceto.cleanup as cleanup
+    from voiceto.engines.parakeet_engine import repo_cache_dir, required_files
+
+    cache = paths.hf_hub_cache()  # conftest points it at an empty folder
+    monkeypatch.setattr(cleanup, "is_available", lambda: True)
+    assert cli.missing_models() == ["parakeet (fp32)", "parakeet (int8)", "clean-up (Qwen2.5 1.5B)"]
+
+    snapshot = repo_cache_dir(cache) / "snapshots" / "abc"
+    snapshot.mkdir(parents=True)
+    for name in required_files("int8"):
+        (snapshot / name).write_bytes(b"x")
+    assert cli.missing_models() == ["parakeet (fp32)", "clean-up (Qwen2.5 1.5B)"]
+    for name in required_files(None):
+        (snapshot / name).write_bytes(b"x")
+    monkeypatch.setattr(cleanup, "model_path", lambda hf_cache: hf_cache / "model.gguf")
+    assert cli.missing_models() == []
+    monkeypatch.setattr(cleanup, "is_available", lambda: False)  # model there, runtime not installed
+    assert cli.missing_models() == ["clean-up (Qwen2.5 1.5B)"]
+
+
+def test_missing_models_skips_a_disabled_cleanup(monkeypatch):
+    import voiceto.cleanup as cleanup
+
+    monkeypatch.setattr(cleanup, "is_available", lambda: False)
+    paths.config_path().parent.mkdir(parents=True, exist_ok=True)
+    paths.config_path().write_text("[cleanup]\nenabled = false\n", encoding="utf-8")
+    assert cli.missing_models() == ["parakeet (fp32)", "parakeet (int8)"]

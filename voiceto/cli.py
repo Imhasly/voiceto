@@ -173,6 +173,25 @@ def predownload_cleanup(cfg: Config) -> bool:
     return True
 
 
+def missing_models() -> list[str]:
+    """The models install.ps1 would still have to download (the clean-up model also when its
+    runtime is not installed), named as predownload() prints them; empty when everything is
+    in place.  The suite's setup.ps1 asks this to tell a finished install from one that
+    stopped part-way."""
+    from . import cleanup, engines
+
+    cfg = load_config(paths.config_path())
+    cache = paths.hf_hub_cache()
+    missing = [
+        f"{engine.name} ({getattr(engine, 'quantization', None) or 'fp32'})"
+        for engine in engines.engines_for_every_precision(cfg.engine, hf_cache=cache)
+        if not engine.is_downloaded()
+    ]
+    if cfg.cleanup.enabled and (not cleanup.is_available() or cleanup.model_path(cache) is None):
+        missing.append(f"clean-up ({cleanup.NAME})")
+    return missing
+
+
 # --------------------------------------------------------------------------- CLI tools
 
 

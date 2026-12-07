@@ -324,7 +324,9 @@ All UI updates go through a `queue.Queue` drained by `root.after(...)`.
 - `install.ps1`: creates `.venv` with the system Python 3.12, `pip install -e .[dev,cleanup]`
   (llama-cpp-python as the prebuilt CPU wheel from its author's index, never compiled),
   pre-downloads the Parakeet model and the tidy-up model, optional `-Startup` / `-Desktop` switches that drop
-  shortcuts (carrying the app icon) running `pythonw -m voiceto`.
+  shortcuts (carrying the app icon) running `pythonw -m voiceto`. It ends with exit code 1
+  when pip or the model download fails. `voiceto.cli.missing_models()` names the models it
+  would still have to download (the suite's `setup.ps1` asks it).
 - `run.bat`: venv + `pythonw -m voiceto` (no console). `run_debug.bat`: console + `--debug`.
 - CLI flags: `--debug`, `--list-devices`, `--transcribe FILE`, `--benchmark FILE`,
   `--config PATH`, `--no-tray`, `--no-overlay`.

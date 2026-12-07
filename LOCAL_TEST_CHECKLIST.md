@@ -4,12 +4,15 @@ Everything below needs a real Windows PC: the keyboard hook, WASAPI sessions, cl
 and overlay are beyond the automated tests. Work through the list in order; tick each item and note
 anything odd in the log (`%LOCALAPPDATA%\VoiceTo\voiceto.log`, or the tray menu "Open log").
 
-Prerequisites: `.\install.ps1` has run, Spotify and Chrome are installed, a microphone works in
+Prerequisites: `powershell -ExecutionPolicy Bypass -File .\install.ps1` has run, Spotify and Chrome are installed, a microphone works in
 Windows Settings > Sound.
 
 ## A. Install and start
 
-1. `.\install.ps1` completes; the final line shows `parakeet: ok`.
+1. `powershell -ExecutionPolicy Bypass -File .\install.ps1` completes with exit code 0. Its
+   model step prints `parakeet (fp32): ok`, `parakeet (int8): ok` and
+   `clean-up (Qwen2.5 1.5B): ok`, and the run ends with the `Done. Start VoiceTo with run.bat`
+   line and the `Config:` line.
 2. `.\run_debug.bat` starts with a console. The log shows `keyboard hook installed:
    transcribe=vk:0x14, transcribe_and_send=vk:0x7D, send=vk:0x7C, toggle_enabled=vk:0x56`,
    `input device: <your microphone's name> (MME)` and `huggingface offline mode: on`.
@@ -257,7 +260,7 @@ Windows Settings > Sound.
 
 ## O. Startup
 
-59. `.\install.ps1 -Startup`, sign out and in: VoiceTo's tray icon is present within a minute
+59. `powershell -ExecutionPolicy Bypass -File .\install.ps1 -Startup`, sign out and in: VoiceTo's tray icon is present within a minute
     and dictation works. Remove the shortcut from `shell:startup` if not wanted.
 
 ## P. Settings window

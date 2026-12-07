@@ -16,26 +16,31 @@ for the Windows machine.
 
 ## Install
 
-Requirements: Windows 11, Python 3.12 (`C:\Users\<you>\AppData\Local\Programs\Python\Python312`),
-a working microphone. About 4 GB of disk for the models (Parakeet fp32 and int8, and the 1.1 GB
-AI tidy-up model).
+Requirements: Windows 11, Python 3.12 (`install.ps1` uses the one `py -3.12` finds, then
+`%LOCALAPPDATA%\Programs\Python\Python312`, then `python` on the PATH), a working microphone.
+About 4 GB of disk for the models (Parakeet fp32 and int8, and the 1.1 GB AI tidy-up model).
 
 ```powershell
 git clone https://github.com/Imhasly/voiceto.git
 cd voiceto
-.\install.ps1                     # .venv, pip install -e .[dev], downloads the model
-.\install.ps1 -Startup -Desktop   # same, plus shortcuts (with the VoiceTo icon) in the Startup
-                                  # folder and on the Desktop; add -NoModels to just refresh them
+# .venv, pip install -e .[dev,cleanup], downloads the models (Parakeet fp32 and int8, Qwen2.5 1.5B)
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+# same, plus shortcuts (with the VoiceTo icon) in the Startup folder and on the Desktop;
+# add -NoModels to just refresh them
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Startup -Desktop
 ```
+
+The download is large and can take a long time. If it stops part-way, `install.ps1` says so
+and ends with exit code 1; run it again and it carries on from what is already downloaded.
 
 VoiceTo runs on its own. It is also one of the Productivity Tools suite: to install the whole
 suite, or have an AI agent install it, see https://github.com/Imhasly/productivity-tools (its
 `AGENTS.md` has the steps).
 
 To update an installed copy: `git pull`, then quit VoiceTo from the tray and start
-it again (the shortcut or `run.bat`). Re-run `.\install.ps1 -Startup -Desktop -NoModels` when the
-icon or the shortcuts changed; it also removes the Whisper packages that earlier builds
-installed.
+it again (the shortcut or `run.bat`). When the icon or the shortcuts changed, re-run
+`powershell -ExecutionPolicy Bypass -File .\install.ps1 -Startup -Desktop -NoModels`; it also
+removes the Whisper packages that earlier builds installed.
 
 The model download is the only time VoiceTo uses the network: `install.ps1` fetches Parakeet
 TDT 0.6B v3 once, in both precisions (about 2.4 GB fp32 + 0.65 GB int8), and the AI tidy-up
