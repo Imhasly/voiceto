@@ -16,9 +16,28 @@ for the Windows machine.
 
 ## Install
 
-Requirements: Windows 11, Python 3.12 (`install.ps1` uses the one `py -3.12` finds, then
-`%LOCALAPPDATA%\Programs\Python\Python312`, then `python` on the PATH), a working microphone.
-About 4 GB of disk for the models (Parakeet fp32 and int8, and the 1.1 GB AI tidy-up model).
+**The quick way.** Paste this one line into PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Imhasly/voiceto/main/install.ps1 | iex
+```
+
+It installs Git and Python 3.12 if they are missing, puts VoiceTo in `Productivity Tools
+Suite\VoiceTo` in your user folder, makes VoiceTo's own Python environment there, downloads
+its two AI models (about 4.3 GB, the long part) and puts a **VoiceTo** icon on the desktop.
+[`install.ps1`](install.ps1) is the script; read it first if you like to know what a pasted
+command does. The line is for a PC that has no copy of VoiceTo yet: to update a copy you
+already have, see further down.
+
+**With an AI agent** (Claude Code or similar). Point it at this repository and ask it to set
+VoiceTo up. [`AGENTS.md`](AGENTS.md) gives it the steps, the checks and what to ask you
+first. It needs to be an agent that can run commands on your PC; a chat window alone cannot
+install anything.
+
+**By hand.** Requirements: Windows 11, Python 3.12 (`install.ps1` uses the one `py -3.12`
+finds, then `%LOCALAPPDATA%\Programs\Python\Python312`, then `python` on the PATH), a working
+microphone. About 4 GB of disk for the models (Parakeet fp32 and int8, and the 1.1 GB AI
+tidy-up model).
 
 ```powershell
 git clone https://github.com/Imhasly/voiceto.git
@@ -34,8 +53,7 @@ The download is large and can take a long time. If it stops part-way, `install.p
 and ends with exit code 1; run it again and it carries on from what is already downloaded.
 
 VoiceTo runs on its own. It is also one of the Productivity Tools suite: to install the whole
-suite, or have an AI agent install it, see https://github.com/Imhasly/productivity-tools (its
-`AGENTS.md` has the steps).
+suite, see https://github.com/Imhasly/productivity-tools.
 
 To update an installed copy: `git pull`, then quit VoiceTo from the tray and start
 it again (the shortcut or `run.bat`). When the icon or the shortcuts changed, re-run

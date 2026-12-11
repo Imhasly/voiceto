@@ -301,3 +301,13 @@ Windows Settings > Sound.
     (the hidden tk root exists) and the pill never appears even with overlay ticked.
 66. Press Esc in the window: it closes (same as Cancel). Quit VoiceTo while the window is
     open: everything shuts down cleanly (no leftover process).
+
+## Q. The one pasted line
+
+67. On a PC with no copy of VoiceTo, paste
+    `irm https://raw.githubusercontent.com/Imhasly/voiceto/main/install.ps1 | iex` into
+    PowerShell. It prints `fetching VoiceTo`, then the lines of item 1, `Shortcut created:`
+    naming the desktop, and ends with `VoiceTo is installed.` and the folder it is in,
+    `Productivity Tools Suite\VoiceTo` in the user folder. The **VoiceTo** icon on the
+    desktop starts it. Pasted a second time, it prints `have     VoiceTo` and ends the same
+    way. Not yet done on a PC without Git or Python, where winget installs them first.
